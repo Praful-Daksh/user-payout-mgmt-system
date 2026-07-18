@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url = "file:./database.db"
+}
+
+enum SaleStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PayoutType {
+  ADVANCE
+  FINAL
+  ADJUSTMENT
+}
+
+enum withdrawalStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REJECTED
+}
+
+enum PayoutStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REJECTED
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  name String
+  withdrawableBalance Float @default(0)
+  lastWithdrawalAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sales Sale[]
+  payouts Payout[]
+  withdrawals withdrawal[]
+}
+
+model Sale {
+  id Int @id @default(autoincrement())
+  brand String
+  earning Float
+  status SaleStatus @default(PENDING)
+  advancePaid Boolean @default(false)
+  advanceAmount Float @default(0)
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  payouts Payout[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Payout {
+  id Int @id @default(autoincrement())
+  amount Float
+  type PayoutType
+  status PayoutStatus @default(PENDING)
+  recovered Boolean @default(false)
+  recoveredAt DateTime?
+  userId Int
+  saleId Int?
+  user User @relation(fields: [userId], references: [id])
+  sale Sale? @relation(fields: [saleId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model withdrawal {
+  id Int @id @default(autoincrement())
+  amount Float
+  status withdrawalStatus @default(PENDING)
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,11 @@
+node_modules
+.env
+
+
+
+prisma/database.db
+prisma/migrations
+prisma/database.db-journal
+
+
+npm-debug.log
